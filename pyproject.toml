@@ -30,3 +30,6 @@ packages = ["shamy_arabic"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.setuptools.package-data]
+shamy_arabic = ["py.typed"]
