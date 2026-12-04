@@ -66,6 +66,13 @@ def test_normalize_disabled_steps(options, src, expected):
     ("3a4an", "عشان"),
     ("2a7mar", "أحمر"),
     ("fo2", "فوق"),
+    ("7amam", "حمام"),
+    ("3am", "عام"),
+    ("m3ak", "معاك"),
+    ("sa7ba", "صحبة"),
+    ("elsa3a", "الساعة"),
+    ("sa3a", "ساعة"),
+    ("alsa3a", "الساعة"),
 ])
 def test_arabizi_cases(src, exp):
     assert arabizi_to_arabic(src) == exp
