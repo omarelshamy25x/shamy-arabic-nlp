@@ -63,6 +63,8 @@ LEXICON = {
     # Lexicon batch 27
     "mo7tram": "محترم", "kebdet": "كبدة", "el7amdolellah": "الحمدلله", "3a4an": "عشان",
     "2a7mar": "أحمر", "fo2": "فوق",
+    # Common words (#108)
+    "ketab": "كتاب", "tayeb": "طيب", "mashi": "ماشي", "kaman": "كمان", "shabab": "شباب", "ta3ban": "تعبان",
 }
 
 # Words ending in -a that keep a plain alef (adverbs and particles, not nouns).
