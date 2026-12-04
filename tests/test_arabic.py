@@ -131,6 +131,16 @@ def test_arabizi_egyptian_words(src, exp):
     assert arabizi_to_arabic(src) == exp
 
 
+@pytest.mark.parametrize("src,expected", [
+    ("mar7aba", "مرحبا"),
+    ("Mar7aba", "مرحبا"),
+    ("mar7aba!", "مرحبا!"),
+    ("madrasa", "مدرسة"),
+])
+def test_mar7aba_keeps_final_alef(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
+
 def test_arabizi_keeps_punctuation_and_arabic():
     assert arabizi_to_arabic("ahlan, ezayak?") == "اهلا، ازيك؟"
     assert arabizi_to_arabic("مرحبا") == "مرحبا"

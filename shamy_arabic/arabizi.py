@@ -68,8 +68,8 @@ LEXICON = {
     "beta3t": "بتاعت", "ma4oftsh": "ماشفتش", "fo2eer": "فقير", "tab2a": "طبقة", "ta2reban": "تقريبا", "ba2olak": "بقولك",
 }
 
-# Words ending in -a that keep a plain alef (adverbs and particles, not nouns).
-_KEEP_FINAL_A = {"hona", "hena", "bara", "gowa", "wara", "fo2", "ta7t"}
+# Words ending in -a that keep a plain alef (greetings, adverbs and particles).
+_KEEP_FINAL_A = {"mar7aba", "hona", "hena", "bara", "gowa", "wara", "fo2", "ta7t"}
 
 _TOKEN = re.compile(r"[A-Za-z0-9']+")
 # Tokens starting with @ or # are usernames or hashtags. They must pass through
