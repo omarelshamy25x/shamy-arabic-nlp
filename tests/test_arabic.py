@@ -260,6 +260,18 @@ def test_classifier_accuracy_handles_empty_data():
     assert clf.accuracy([]) == 0.0
     assert clf.accuracy([("ازيك يا باشا", "EGY")]) == 1.0
 
+
+def test_unseen_features_use_class_priors():
+    clf = DialectClassifier().fit({
+        "EGY": ["ازيك يا باشا"],
+        "GLF": ["شلونك يا طويل العمر"],
+    })
+
+    assert clf.scores("xyz") == pytest.approx(clf.priors)
+    probabilities = clf.predict_proba("xyz")
+    assert probabilities["EGY"] == pytest.approx(0.5)
+    assert probabilities["GLF"] == pytest.approx(0.5)
+
 def test_classifier_known_sentences():
     assert predict_dialect("ازيك يا باشا عامل ايه النهاردة") == "EGY"
     assert predict_dialect("شو بدك تعمل هلق") == "LEV"
