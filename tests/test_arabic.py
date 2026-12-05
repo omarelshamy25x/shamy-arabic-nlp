@@ -231,6 +231,16 @@ def test_arabizi_keeps_punctuation_and_arabic():
     assert arabizi_to_arabic("ahlan, ezayak?") == "اهلا، ازيك؟"
     assert arabizi_to_arabic("مرحبا") == "مرحبا"
 
+
+@pytest.mark.parametrize("src,expected", [
+    ("ANA", "انا"),
+    ("Enta", "انت"),
+    ("EZAYAK", "ازيك"),
+    ("ShUkRaN", "شكرا"),
+])
+def test_arabizi_case_insensitive_lookup(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
 def test_is_arabizi():
     assert is_arabizi("ana 3ayez a2ol 7aga")
     assert is_arabizi("ana 7abibi")
