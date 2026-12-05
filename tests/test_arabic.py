@@ -801,3 +801,8 @@ def test_arabizi_holiday_and_wish_phrases(src, expected):
 ])
 def test_arabizi_holiday_phrase_boundaries(src, expected):
     assert arabizi_to_arabic(src) == expected
+
+
+def test_normalize_diacritics_false_keeps_tashkeel_removes_tatweel():
+    text = "\u0643\u064e\u0640\u062a\u064e\u0640\u0628\u064e"
+    assert normalize(text, diacritics=False) == "\u0643\u064e\u062a\u064e\u0628\u064e"
