@@ -70,6 +70,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 
 ### Fixed
+- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated forms), matching `marhaba`.
 - Added lexicon entries for common Arabizi spellings of inshallah, mashallah, subhanallah, wallahi, yarab and elhamdulella, which converted to broken words (#288).
 - `DialectClassifier.load()` rejects a model whose `priors` keys differ from its `counts` keys with `ValueError` ("not a valid saved DialectClassifier model"), instead of loading it and failing later in `predict()` with `KeyError`.
 
