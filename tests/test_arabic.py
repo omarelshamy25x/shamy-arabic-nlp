@@ -801,3 +801,8 @@ def test_arabizi_holiday_and_wish_phrases(src, expected):
 ])
 def test_arabizi_holiday_phrase_boundaries(src, expected):
     assert arabizi_to_arabic(src) == expected
+
+
+def test_normalize_alef_false_keeps_alef_variants():
+    text = "\u0623\u062d\u0645\u062f \u0625\u0633\u0644\u0627\u0645 \u0622\u0645\u0646"
+    assert normalize(text, alef=False) == text
