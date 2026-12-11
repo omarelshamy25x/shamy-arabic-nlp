@@ -1866,3 +1866,19 @@ def test_arabizi_lexicon_batch_43(src, exp):
 def test_arabizi_lexicon_batch_42(src, exp):
     """Money and shopping words need lexicon entries (issue #462)."""
     assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize(
+    "src,exp",
+    [
+        ("mosta2bal", "مستقبل"),
+        ("3asr", "عصر"),
+        ("agaza", "أجازة"),
+        ("tarbiya", "تربية"),
+        ("moshkela", "مشكلة"),
+        ("marakiz", "مراكز"),
+    ],
+)
+def test_arabizi_lexicon_batch_36(src, exp):
+    """Time and study words need lexicon entries (issue #448)."""
+    assert arabizi_to_arabic(src) == exp
