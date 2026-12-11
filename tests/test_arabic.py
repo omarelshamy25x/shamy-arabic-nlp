@@ -1866,3 +1866,17 @@ def test_arabizi_lexicon_batch_43(src, exp):
 def test_arabizi_lexicon_batch_42(src, exp):
     """Money and shopping words need lexicon entries (issue #462)."""
     assert arabizi_to_arabic(src) == exp
+
+
+# Issue #298, lexicon batch 12: six everyday Egyptian words whose doubled letters
+# and missing vowels the letter rules cannot recover.
+@pytest.mark.parametrize("src,exp", [
+    ("tarabeza", "ترابيزة"),
+    ("shebbak", "شباك"),
+    ("salla", "سلة"),
+    ("7ammam", "حمام"),
+    ("mohandes", "مهندس"),
+    ("mostashfa", "مستشفى"),
+])
+def test_arabizi_lexicon_batch_12(src, exp):
+    assert arabizi_to_arabic(src) == exp
