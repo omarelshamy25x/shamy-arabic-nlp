@@ -185,6 +185,10 @@ LEXICON = {
     # 3atshan = thirsty, ga3an = hungry, na3san = sleepy, mabsoot = happy/glad).
     "za3lan": "زعلان", "farhan": "فرحان", "3atshan": "عطشان",
     "ga3an": "جعان", "na3san": "نعسان", "mabsoot": "مبسوط",
+    # Issue #404: everyday household and travel words. Spellings are standard Egyptian/Arabic
+    # forms given in the issue (e.g., "el matba5" = المطبخ, "el talaga" = التلاجة).
+    "matba5": "مطبخ", "talaga": "تلاجة", "ghassala": "غسالة",
+    "mahatta": "محطة", "tazkara": "تذكرة", "fostan": "فستان",
     # Issue #288: common Arabizi spellings of religious phrases. The letter rules turn the
     # doubled l and the 2 in these words into broken letters. Spellings and expected forms
     # are the standard Arabic ones given in the issue.
