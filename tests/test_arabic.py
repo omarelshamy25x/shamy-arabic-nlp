@@ -1563,7 +1563,8 @@ def test_arabizi_holiday_and_wish_phrases(src, expected):
     ("@kol sana", "@kol سنة"),
     ("#ramadan_kareem", "#ramadan_kareem"),
     ("mail kol@x.com sana", "ميل kol@x.com سنة"),
-    ("xramadan kareem", "كسرمدن كريم"),
+    # Issue #444: x is خ, so the old expected "كسرمدن" recorded the bug.
+    ("xramadan kareem", "خرمدن كريم"),
     ("ramadan kareemo", "رمضان كريمو"),
     # Punctuation after a phrase is a word boundary, so the phrase still converts.
     ("ramadan kareem!", "رمضان كريم!"),
@@ -1865,4 +1866,15 @@ def test_arabizi_lexicon_batch_43(src, exp):
 ])
 def test_arabizi_lexicon_batch_42(src, exp):
     """Money and shopping words need lexicon entries (issue #462)."""
+    assert arabizi_to_arabic(src) == exp
+
+# Issue #444: the letter rules mapped x to two letters ("كس"), so every word
+# spelled with x came out mangled: xalas -> كسلس instead of خلاص.
+@pytest.mark.parametrize("src,exp", [
+    ("xalas", "خلاص"),  # khalaas, "done"
+    ("xayr", "خير"),  # khayr, "good"
+    ("xams", "خمس"),  # khams, "five"
+    ("xlq", "خلق"),  # no lexicon entry: the letter rule alone maps x to خ
+])
+def test_arabizi_x_is_one_letter(src, exp):
     assert arabizi_to_arabic(src) == exp

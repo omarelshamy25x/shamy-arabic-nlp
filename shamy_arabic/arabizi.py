@@ -19,13 +19,16 @@ _DIGRAPHS = [  # longest first
 _LETTERS = {
     "b": "ب", "t": "ت", "g": "ج", "j": "ج", "d": "د", "r": "ر", "z": "ز", "s": "س",
     "f": "ف", "q": "ق", "k": "ك", "l": "ل", "m": "م", "n": "ن", "h": "ه", "w": "و",
-    "y": "ي", "p": "ب", "v": "ف", "x": "كس", "c": "ك",
+    "y": "ي", "p": "ب", "v": "ف", "x": "خ", "c": "ك",
 }
 _VOWELS_INITIAL = {"a": "ا", "e": "ا", "i": "ا", "o": "ا", "u": "ا"}
 _VOWELS_FINAL = {"a": "ا", "e": "ه", "i": "ي", "o": "و", "u": "و"}
 
 LEXICON = {
     "ana": "انا",
+    # Issue #444: x is the chat spelling of خ (kh). Source: the standard Arabizi
+    # usage the issue names, and "kh" in the digraph list above.
+    "xalas": "خلاص", "xayr": "خير", "xams": "خمس",
     # Issue #439: apostrophe spellings where it stands for ayn, or initial hamza,
     # which the hamza letter rule below would get wrong. Source: the expected
     # spellings given in the issue (مع with, عرب Arab, أنا I, مؤمن believer).
