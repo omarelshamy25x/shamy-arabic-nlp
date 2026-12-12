@@ -19,7 +19,7 @@ _DIGRAPHS = [  # longest first
 _LETTERS = {
     "b": "ب", "t": "ت", "g": "ج", "j": "ج", "d": "د", "r": "ر", "z": "ز", "s": "س",
     "f": "ف", "q": "ق", "k": "ك", "l": "ل", "m": "م", "n": "ن", "h": "ه", "w": "و",
-    "y": "ي", "p": "ب", "v": "ف", "x": "كس", "c": "ك",
+    "y": "ي", "p": "ب", "v": "ف", "x": "خ", "c": "ك",
 }
 _VOWELS_INITIAL = {"a": "ا", "e": "ا", "i": "ا", "o": "ا", "u": "ا"}
 _VOWELS_FINAL = {"a": "ا", "e": "ه", "i": "ي", "o": "و", "u": "و"}
@@ -260,6 +260,9 @@ LEXICON = {
     # Arabic spellings given in the issue (صحيح, ساعات, شوكولاتة, مخ, كوباية). The letter
     # rules mis-spell the doubled vowels and the final -a of these words, and the ee of sa7eeh.
     "sa7eeh": "صحيح", "sa3at": "ساعات", "shokolata": "شوكولاتة", "mo5": "مخ",
+    # Issue #444: x is the common chat spelling of خ, and the letter rules cannot spell the
+    # long alif in خلاص or the final مخ, so these two carry the spelling a reader expects.
+    "xalas": "خلاص", "mux": "مخ",
     "kobbaya": "كوباية",
     # Issue #402 (Lexicon batch 9): Egyptian place names and "streets". Source: the standard
     # Arabic spellings given in the issue (أسوان Aswan, أسيوط Asyut, طنطا Tanta,

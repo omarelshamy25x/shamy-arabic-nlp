@@ -1540,6 +1540,19 @@ def test_arabizi_lexicon_batch_3(word, expected):
 
 
 @pytest.mark.parametrize("src,expected", [
+    # Issue #444: x is the chat spelling of خ, one letter in and one letter out. The two words
+    # below also need a LEXICON entry, because the letter rules cannot spell their long vowels.
+    ("xalas", "خلاص"),
+    ("xayr", "خير"),
+    ("xams", "خمس"),
+    ("mux", "مخ"),
+    ("x", "خ"),
+])
+def test_arabizi_x_transliteration(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,expected", [
     ("kol sana w enta tayeb", "كل سنة و انت طيب"),
     ("ramadan kareem", "رمضان كريم"),
     ("7amdellah 3ala el salama", "حمدلله على السلامة"),
@@ -1552,6 +1565,8 @@ def test_arabizi_lexicon_batch_3(word, expected):
     ("3eed sa3eed", "عيد سعيد"),
     ("mabrouk", "مبروك"),
 ])
+
+
 def test_arabizi_holiday_and_wish_phrases(src, expected):
     assert arabizi_to_arabic(src) == expected
 
@@ -1563,7 +1578,7 @@ def test_arabizi_holiday_and_wish_phrases(src, expected):
     ("@kol sana", "@kol سنة"),
     ("#ramadan_kareem", "#ramadan_kareem"),
     ("mail kol@x.com sana", "ميل kol@x.com سنة"),
-    ("xramadan kareem", "كسرمدن كريم"),
+    ("xramadan kareem", "خرمدن كريم"),
     ("ramadan kareemo", "رمضان كريمو"),
     # Punctuation after a phrase is a word boundary, so the phrase still converts.
     ("ramadan kareem!", "رمضان كريم!"),
@@ -1743,6 +1758,7 @@ def test_arabizi_lexicon_batch_31(src, exp):
 def test_arabizi_lexicon_batch_34(src, exp):
     """Six everyday place and object words whose 2, 3, or doubled letters need lexicon entries (issue #409)."""
     assert arabizi_to_arabic(src) == exp
+
 
 @pytest.mark.parametrize("src, exp", [
     ("2al", "قال"),
