@@ -57,11 +57,11 @@ LEXICON = {
     # Issue #465: "mohammed" is the doubled-m variant of "mohamed"/"muhammad" (محمد); letter rules write موهمد (o -> و, h -> ه). Source: expected spelling in issue #465.
     "mohammed": "محمد",
     # Issue #298: lexicon batch 12 — six everyday Egyptian words. "tarabeza" keeps a long
-    # vowel the letter rules drop, "shebbak" and "7ammam" lose their long a, "salla" gains a
-    # doubled l, "mohandes" keeps the o the rules write as و, and "mostashfa" ends in ى that
+    # vowel the letter rules drop, "shebbak" and "7ammam" lose their long a,
+    # "mohandes" keeps the o the rules write as و, and "mostashfa" ends in ى that
     # no rule can choose. Source: the standard Egyptian spellings given in the issue
     # (ترابيزة, شباك, سلة, حمام, مهندس, مستشفى).
-    "tarabeza": "ترابيزة", "shebbak": "شباك", "salla": "سلة",
+    "tarabeza": "ترابيزة", "shebbak": "شباك",
     "7ammam": "حمام", "mohandes": "مهندس", "mostashfa": "مستشفى",
     "ahmed": "احمد", "omar": "عمر", "ali": "علي",
     "allah": "الله", "rabbena": "ربنا", "sah": "صح", "sa7": "صح", "tamam": "تمام",
