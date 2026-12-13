@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `arabizi_to_arabic()` spells six everyday words instead of transliterating them letter by
+  letter: `mesafer` is `مسافر`, `3asfour` is `عصفور`, `shaghal` is `شغال`, `bahr` is `بحر`,
+  `rageel` is `راجل` and `shater` is `شاطر` (issue #353).
+
 ## [0.3.1] - 2026-12-12
 
 ### Fixed
