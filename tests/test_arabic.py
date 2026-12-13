@@ -100,6 +100,9 @@ def test_normalize_alef_option(text, expected):
 
 def test_digits_and_repeats():
     assert to_ascii_digits("٢٠٢٤ و۱۲") == "2024 و12"
+    assert to_ascii_digits("１２３") == "123"
+    assert normalize("رقم ４５６") == "رقم 456"
+    assert normalize("رقم ４５６", digits=False) == "رقم ４５６"
     assert squeeze_repeats("جداااا", 1) == "جدا"
     assert squeeze_repeats("هههه", 2) == "هه"
 
@@ -116,6 +119,12 @@ def test_squeeze_repeats_edge_cases():
     assert squeeze_repeats("هههههه", 3) == "ههه"
     assert squeeze_repeats("كـــــتاب", 2) == "كــتاب"
     assert squeeze_repeats("هههههه hello coool", 2) == "هه hello cool"
+
+def test_squeeze_repeats_short_run_with_large_keep():
+    assert squeeze_repeats("aaa", keep=5) == "aaa"
+    assert squeeze_repeats("aaa", keep=4) == "aaa"
+    assert squeeze_repeats("aaaaaaa", keep=3) == "aaa"
+    assert normalize("aaa", repeats=5) == "aaa"
 
 def test_normalize_arabic_number_separators():
     assert normalize("٣٫١٤ و ١٬٢٣٤") == "3.14 و 1,234"
@@ -145,6 +154,8 @@ def test_normalize_ya_and_ta_marbuta_with_alef_wasla(src, options, expected):
     ("کتاب", "كتاب"),
     ("علی", "علي"),
     ("ھذا", "هذا"),
+    ("بہ", "به"),
+    ("ھذا بہ", "هذا به"),
     ("پگچڤ", "پگچڤ"),
     ("كتاب علي هذا", "كتاب علي هذا"),
 ])
@@ -185,7 +196,7 @@ def test_normalize_non_arabic_and_blank_input(src, expected):
 
 
 @pytest.mark.parametrize("src,expected", [
-    ("a \t b\n\n c\u00a0d  ", "a b c d"),
+    ("a \t b\n\n c\u00a0d  ", "a b\n\n c d"),
     (" \t\n\u00a0 ", ""),
     ("\nمرحبا\t", "مرحبا"),
 ])
@@ -233,12 +244,37 @@ def test_normalize_strips_byte_order_mark(src, expected):
     ("shukran", "شكرا"),
     ("sa7 w mesh kteer", "صح و مش كتير"),
     ("ma3lesh", "معلش"),
-    ("el kitab", "ال كتاب"),
+    ("el kitab", "الكتاب"),
     ("elkitab", "الكتاب"),
     ("2ahwa", "قهوة"),
     ("mohamed 2024", "محمد 2024"),
     ("7ob", "حب"),
     ("el7ob", "الحب"),
+    ("7ara", "حارة"),
+    ("gayy", "جاي"),
+    ("fahma", "فاهمة"),
+    ("ma3akom", "معاكم"),
+    ("sagheer", "صغير"),
+    ("batal", "بطل"),
+    ("sa2l", "سأل"),
+    ("el3esha", "العشا"),
+    ("sa3edny", "ساعدني"),
+    ("elqahera", "القاهرة"),
+    ("so2al", "سؤال"),
+    ("3aref", "عارف"),
+    ("3esha", "عشا"),
+    ("ma3ana", "معانا"),
+    ("3arfa", "عارفة"),
+    ("kalam", "كلام"),
+    ("7asel", "حاصل"),
+    ("nayem", "نايم"),
+    ("rayi7", "رايح"),
+    ("7ader", "حاضر"),
+    ("ze3lan", "زعلان"),
+    ("gam3a", "جامعة"),
+    ("shar3", "شارع"),
+    ("talata", "تلاتة"),
+    ("3ayzeen", "عايزين"),
     ("mo7tram", "محترم"),
     ("kebdet", "كبدة"),
     ("el7amdolellah", "الحمدلله"),
@@ -251,8 +287,85 @@ def test_normalize_strips_byte_order_mark(src, expected):
     ("tab2a", "طبقة"),
     ("ta2reban", "تقريبا"),
     ("ba2olak", "بقولك"),
+    ("ketab", "كتاب"),
+    ("tayeb", "طيب"),
+    ("mashi", "ماشي"),
+    ("kaman", "كمان"),
+    ("shabab", "شباب"),
+    ("ta3ban", "تعبان"),
+    ("7amam", "حمام"),
+    ("3am", "عام"),
+    ("m3ak", "معاك"),
+    ("sa7ba", "صحبة"),
+    ("elsa3a", "الساعة"),
+    ("sa3a", "ساعة"),
+    ("alsa3a", "الساعة"),
+    ("odam", "قدام"),
+    ("fasolia", "فاصوليا"),
+    ("ba3den", "بعدين"),
+    ("lazem", "لازم"),
+    ("dilwa2ty", "دلوقتي"),
+    ("beta3", "بتاع"),
+    ("noss", "نص"),
+    ("ma3ya", "معايا"),
+    ("tany", "تاني"),
+    ("kolo", "كله"),
+    ("shay", "شاي"),
+    ("sa7be", "صاحبي"),
+    ("mashy", "ماشي"),
+    ("tele3", "طلع"),
+    ("nazel", "نازل"),
+    ("5od", "خد"),
+    ("ghaly", "غالي"),
+    ("mama", "ماما"),
+    ("baba", "بابا"),
+    ("3ammo", "عمو"),
+    ("teta", "تيتة"),
+    ("mo3alem", "معلم"),
+    ("shari3", "شارع"),
+    ("midan", "ميدان"),
+    ("meshwar", "مشوار"),
+    ("matar", "مطار"),
+    ("ghorfa", "غرفة"),
+    ("barra", "برة"),
+    ("cinema", "سينما"),
+    ("sha3'al", "شغال"),
+    ("a2al", "أقل"),
+    ("2adim", "قديم"),
+    ("nadeef", "نظيف"),
+    ("so3'ayar", "صغير"),
+    ("tawil", "طويل"),
+    ("rakhees", "رخيص"),
+    ("ghali", "غالي"),
+    ("bared", "بارد"),
+    ("henak", "هناك"),
+    ("ta2reeban", "تقريبا"),
+    ("mish", "مش"),
+    ("izzay", "ازاي"),
+    ("eih", "ايه"),
+    ("ro7t", "رحت"),
+    ("shoft", "شفت"),
+    ("batates", "بطاطس"),
 ])
 def test_arabizi_cases(src, exp):
+    assert arabizi_to_arabic(src) == exp
+
+# The converter-example table in README.md (digit conventions), pinned so docs and code agree.
+@pytest.mark.parametrize("src,exp", [
+    ("a2ol", "اقول"),
+    ("2ahwa", "قهوة"),
+    ("3ayez", "عايز"),
+    ("5alas", "خلص"),
+    ("6ayeb", "طيب"),
+    ("7aga", "حاجة"),
+    ("8ali", "غالي"),
+    ("9alb", "قلب"),
+])
+def test_arabizi_readme_converter_table(src, exp):
+    # Read the digit table from README.md itself, so editing the README row (or the code) fails here.
+    readme = pathlib.Path(__file__).resolve().parent.parent / "README.md"
+    readme_pairs = dict(re.findall(r"`([^`]+)`\s*→\s*`([^`]+)`", readme.read_text(encoding="utf-8")))
+    assert readme_pairs.get(src) == exp, f"README.md shows {readme_pairs.get(src)!r} for {src!r}, expected {exp!r}"
     assert arabizi_to_arabic(src) == exp
 
 @pytest.mark.parametrize("src,exp", [
@@ -276,6 +389,13 @@ def test_arabizi_lexicon_batch30_common_words(src, exp):
     assert arabizi_to_arabic(src) == exp
 
 @pytest.mark.parametrize("src,exp", [
+    ("masr", "مصر"),
+    ("misr", "مصر"),
+])
+def test_arabizi_egypt_country_name(src, exp):
+    assert arabizi_to_arabic(src) == exp
+
+@pytest.mark.parametrize("src,exp", [
     ("m4", "مش"),
     ("4ams", "شمس"),
     ("4okran", "شكراً"),
@@ -292,6 +412,30 @@ def test_arabizi_digit_4_is_sheen(src, exp):
     assert arabizi_to_arabic(src) == exp
 
 
+@pytest.mark.parametrize("src,exp", [
+    ("2areeb", "قريب"),
+    ("2awi", "قوي"),
+    ("mo3allem", "معلم"),
+    ("3afwan", "عفوا"),
+    ("3azeem", "عظيم"),
+    ("3afwan ya 2awi", "عفوا يا قوي"),
+])
+def test_arabizi_lexicon_batch_5(src, exp):
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("2areb", "قريب"),
+    ("wara2a", "ورقة"),
+    ("ma2fool", "مقفول"),
+    ("3asir", "عصير"),
+    ("tofa7", "تفاح"),
+])
+def test_arabizi_lexicon_batch_32(src, exp):
+    """Five everyday words whose qaf, emphatic sad, or long vowels need lexicon entries (issue #357)."""
+    assert arabizi_to_arabic(src) == exp
+
+
 def test_arabizi_digits_letters_and_digraphs():
     out = arabizi_to_arabic("sh5s")
     assert out.startswith("ش") and "خ" in out
@@ -304,7 +448,7 @@ def test_arabizi_digits_letters_and_digraphs():
     ("a2olak", "اقولك"),
     ("howa 3ayez y2ol 7aga", "هو عايز يقول حاجة"),
     ("e7na 3ayezin n2ol 7aga", "احنا عايزين نقول حاجة"),
-    ("ana raye7 el madrasa", "انا رايح ال مدرسة"),
+    ("ana raye7 el madrasa", "انا رايح المدرسة"),
     ("madrasa", "مدرسة"),
     ("el7aga", "الحاجة"),
     ("hona", "هنا"),
@@ -317,6 +461,45 @@ def test_arabizi_egyptian_words(src, exp):
     2 as qaf, word-final -a as ta marbuta, and common Egyptian lexicon entries."""
     assert arabizi_to_arabic(src) == exp
 
+@pytest.mark.parametrize("src,exp", [
+    ("mumkin", "ممكن"),
+    ("Mumkin", "ممكن"),
+    ("lezim", "لازم"),
+    ("lessa", "لسه"),
+    ("gamed", "جامد"),
+    ("so7ba", "صحبة"),
+    ("zah2an", "زهقان"),
+    ("ana mumkin", "انا ممكن"),
+    ("ana lezim", "انا لازم"),
+    ("ana lessa", "انا لسه"),
+    ("ezay el film gamed", "ازاي الفيلم جامد"),
+    ("ana so7ba", "انا صحبة"),
+    ("ana zah2an", "انا زهقان"),
+])
+def test_arabizi_egyptian_words_batch(src, exp):
+    assert arabizi_to_arabic(src) == exp
+
+@pytest.mark.parametrize("src,exp", [
+    ("2adeem", "قديم"),
+    ("wa2t", "وقت"),
+    ("sho2", "شوق"),
+    ("2awy", "قوي"),
+    ("2adar", "قدر"),
+    ("2abl", "قبل"),
+])
+def test_arabizi_qaf_words_issue_245(src, exp):
+    """Regression tests for the Egyptian qaf-word lexicon corrections."""
+    assert arabizi_to_arabic(src) == exp
+
+@pytest.mark.parametrize("src,exp", [
+    ("3arf", "عارف"),
+    ("3aref", "عارف"),
+    ("saba7", "صباح"),
+    ("3amel", "عامل"),
+])
+def test_arabizi_common_egyptian_words_issue_246(src, exp):
+    """Regression tests for the common Egyptian words requested in issue #246."""
+    assert arabizi_to_arabic(src) == exp
 
 @pytest.mark.parametrize("src,expected", [
     ("mar7aba", "مرحبا"),
@@ -343,6 +526,44 @@ def test_arabizi_arabiyya_is_arabia(src, exp):
 ])
 def test_arabizi_bardo_also(src, exp):
     """'bardo' means 'also' in Egyptian Arabic and is written برضو (issue #258)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("talata", "تلاتة"),
+    ("setta", "ستة"),
+    ("tamanya", "تمانية"),
+    ("miyya", "مية"),
+    ("gineh", "جنيه"),
+    ("talata gineh", "تلاتة جنيه"),
+])
+def test_arabizi_egyptian_numbers_394(src, exp):
+    """Five Egyptian number words and currency need lexicon entries (issue #394)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("a7la", "احلى"),
+    ("ra2i3", "رائع"),
+    ("sa3a", "ساعة"),
+    ("wa7ed", "واحد"),
+    ("delwa2ty", "دلوقتي"),
+    ("ana wa7ed 7elw", "انا واحد حلو"),
+])
+def test_arabizi_lexicon_batch_4(src, exp):
+    """Everyday Egyptian/MSA words whose long vowels or hamza need lexicon entries (issue #373)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("sa7eeh", "صحيح"),
+    ("sa3at", "ساعات"),
+    ("shokolata", "شوكولاتة"),
+    ("mo5", "مخ"),
+    ("kobbaya", "كوباية"),
+])
+def test_arabizi_lexicon_batch_10(src, exp):
+    """Everyday Egyptian words the letter rules get wrong; standard spellings from issue #395."""
     assert arabizi_to_arabic(src) == exp
 
 
@@ -383,6 +604,15 @@ def test_arabizi_bismillah():
 
 
 @pytest.mark.parametrize("src,exp", [
+    ("ustaz", "استاذ"),
+    ("ostaz", "استاذ"),
+])
+def test_arabizi_title_ustaz(src, exp):
+    """Issue #366: "ustaz" and "ostaz" must give استاذ, not the letter-rule output استز."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
     ("za3lan", "زعلان"),
     ("farhan", "فرحان"),
     ("3atshan", "عطشان"),
@@ -396,11 +626,36 @@ def test_arabizi_feeling_words_keep_alef(src, exp):
 
 
 @pytest.mark.parametrize("src,exp", [
+    ("qahera", "القاهرة"),
+    ("el qahera", "القاهرة"),
+    ("fahem", "فاهم"),
+    ("rayeh", "رايح"),
+    ("shoghl", "شغل"),
+    ("ana mesh fahem", "انا مش فاهم"),
+    ("ana rayeh el shoghl", "انا رايح الشغل"),
+])
+def test_arabizi_place_and_common_words(src, exp):
+    """Cairo and the common words fahem, rayeh and shoghl convert to their standard forms (issue #376)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
     ("sahlan", "سهلا"),
     ("shukran jazilan", "شكرا جزيلا"),
 ])
 def test_arabizi_accusative_greeting_words(src, exp):
     """'sahlan' and 'jazilan' take the accusative alef, not a final nun (issue #235)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("sabah el kheir", "صباح الخير"),
+    ("masa2 el kheir", "مساء الخير"),
+    ("tesbah 3ala 5er", "تصبح على خير"),
+    ("sabah el kheir ya habibi", "صباح الخير يا حبيبي"),
+])
+def test_arabizi_everyday_greeting_phrases(src, exp):
+    """Everyday greeting phrases convert as whole phrases, alone and in a sentence (issue #375)."""
     assert arabizi_to_arabic(src) == exp
 
 
@@ -413,9 +668,58 @@ def test_arabizi_azay_how(src, exp):
     assert arabizi_to_arabic(src) == exp
 
 
+@pytest.mark.parametrize("src,exp", [
+    ("maalesh", "معلش"),
+    ("hya", "هي"),
+    ("ensa", "انسى"),
+    ("so3ban", "صعبان"),
+    ("rekhis", "رخيص"),
+    ("fatta", "فتة"),
+])
+def test_arabizi_lexicon_batch_6(src, exp):
+    """Six common Egyptian words whose long vowels or emphatic letters need lexicon entries (issue #385)."""
+    assert arabizi_to_arabic(src) == exp
+
+
 def test_arabizi_keeps_punctuation_and_arabic():
     assert arabizi_to_arabic("ahlan, ezayak?") == "اهلا، ازيك؟"
     assert arabizi_to_arabic("مرحبا") == "مرحبا"
+
+
+@pytest.mark.parametrize("src,expected", [
+    ("ANA", "انا"),
+    ("Enta", "انت"),
+    ("EZAYAK", "ازيك"),
+    ("ShUkRaN", "شكرا"),
+])
+def test_arabizi_case_insensitive_lookup(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("dakhel", "داخل"),
+    ("ta3ban", "تعبان"),
+    ("shemal", "شمال"),
+    ("sa3b", "صعب"),
+    ("sakhn", "ساخن"),
+    ("qaddam", "قدام"),
+])
+def test_arabizi_lexicon_batch_7(src, exp):
+    """Six common Egyptian words whose long vowels or emphatic letters need lexicon entries (issue #386)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("fadi", "فاضي"),
+    ("e7sas", "احساس"),
+    ("na2es", "ناقص"),
+    ("7alawa", "حلاوة"),
+    ("sa3ed", "ساعد"),
+    ("nazra", "نظرة"),
+])
+def test_arabizi_lexicon_everyday_401(src, exp):
+    """Six everyday Egyptian words whose emphatic letters or long vowels need lexicon entries (issue #401)."""
+    assert arabizi_to_arabic(src) == exp
 
 
 @pytest.mark.parametrize("src,expected", [
@@ -425,6 +729,38 @@ def test_arabizi_keeps_punctuation_and_arabic():
 ])
 def test_arabizi_whitespace(src, expected):
     assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("2ana", "انا"),
+    ("gai", "جاي"),
+    ("gamda", "جامدة"),
+    ("hnak", "هناك"),
+])
+def test_arabizi_lexicon_batch_8(src, exp):
+    """Four common Egyptian words whose glottal stop or long alef need lexicon entries (issue #387)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("t3ban", "تعبان"),
+    ("gaya", "جاية"),
+    ("mat3am", "مطعم"),
+    ("bat3a", "بتاع"),
+    ("tmam", "تمام"),
+    ("a5bar", "اخبار"),
+])
+def test_arabizi_lexicon_everyday_399(src, exp):
+    """Six everyday Egyptian words whose vowels or emphatic letters need lexicon entries (issue #399)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+def test_is_arabizi_does_not_convert_text_in_presentation_forms():
+    assert not is_arabizi("ﻣﺤﻤﺪ 3ayez a2ol")
+    assert not is_arabizi("ﻣﺤﻤﺪ")
+    assert not is_arabizi("محمد 3ayez a2ol")
+    assert is_arabizi("ana 3ayez a2ol 7aga")
+
 
 def test_is_arabizi():
     assert is_arabizi("ana 3ayez a2ol 7aga")
@@ -490,6 +826,51 @@ def test_accuracy_dict_vs_pairs():
     pairs = [("ازيك يا باشا", "EGY"), ("شلونك يا طويل العمر", "EGY")]
 
     assert clf.accuracy(mapping) == clf.accuracy(pairs) == 0.5
+
+
+def test_confusion_and_per_class_accuracy_on_heldout_corpus():
+    clf = DialectClassifier().fit(TRAIN)
+    matrix = clf.confusion(TEST)
+    assert set(matrix) == set(TEST)
+    for label, sentences in TEST.items():
+        assert sum(matrix[label].values()) == len(sentences)
+        assert set(matrix[label]) <= set(DIALECTS)
+    per_class = clf.per_class_accuracy(TEST)
+    assert set(per_class) == set(TEST)
+    for label, row in matrix.items():
+        assert per_class[label] == row.get(label, 0) / len(TEST[label])
+    correct = sum(row.get(label, 0) for label, row in matrix.items())
+    total = sum(len(s) for s in TEST.values())
+    assert correct / total == clf.accuracy(TEST)
+
+
+def test_confusion_dict_vs_pairs_and_unseen_label():
+    clf = DialectClassifier().fit({
+        "EGY": ["ازيك يا باشا"],
+        "GLF": ["شلونك يا طويل العمر"],
+    })
+    mapping = {
+        "EGY": ["ازيك يا باشا", "شلونك يا طويل العمر"],
+        "LEV": ["ازيك يا باشا"],
+    }
+    pairs = [
+        ("ازيك يا باشا", "EGY"),
+        ("شلونك يا طويل العمر", "EGY"),
+        ("ازيك يا باشا", "LEV"),
+    ]
+    expected = {"EGY": {"EGY": 1, "GLF": 1}, "LEV": {"EGY": 1}}
+    assert clf.confusion(mapping) == clf.confusion(pairs) == expected
+    # LEV is only in the data: it is reported, scores 0.0 and raises no KeyError.
+    assert clf.per_class_accuracy(mapping) == clf.per_class_accuracy(iter(pairs)) == {
+        "EGY": 0.5,
+        "LEV": 0.0,
+    }
+
+
+def test_confusion_and_per_class_accuracy_handle_empty_data():
+    clf = DialectClassifier().fit(TRAIN)
+    assert clf.confusion({}) == clf.confusion([]) == {}
+    assert clf.per_class_accuracy({}) == clf.per_class_accuracy([]) == {}
 
 def test_classifier_known_sentences():
     assert predict_dialect("ازيك يا باشا عامل ايه النهاردة") == "EGY"
@@ -558,6 +939,23 @@ def test_quickstart_runs_from_another_directory(tmp_path):
     assert "trained on 4 sentences" in result.stdout
 
 
+def test_arabizi_lines_example_reads_stdin_and_skips_blank_lines():
+    path = pathlib.Path(__file__).parent.parent / "examples" / "arabizi_lines.py"
+    result = subprocess.run(
+        [sys.executable, path],
+        input="ezayak ya 7abibi\n\nshokran\n",
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+    )
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    assert len(lines) == 2, result.stdout
+    assert lines[0] == "ezayak ya 7abibi -> ازيك يا حبيبي"
+
+
 @pytest.mark.parametrize("src,exp", [
     ("kter", "كتير"),
     ("awiy", "اوي"),
@@ -599,16 +997,20 @@ def test_arabizi_wa_conjunction():
     assert arabizi_to_arabic("ana wa enta") == "انا و انت"
 
 
-@pytest.mark.parametrize("word,expected", [
-    ("elephant", "البهنت"),   # "ph" is not Arabizi: the el- is part of the word, not the article
-    ("alien", "الين"),        # "ie" is not an Arabizi vowel pair
-    ("election", "الكتيون"),  # "io" is not an Arabizi vowel pair
-    ("eloua", "الوة"),        # "ua" follows the allowed "ou" and overlaps with it
-])
-def test_el_al_prefix_not_taken_for_english_spellings(word, expected):
-    assert arabizi_to_arabic(word) == expected
-    # the old behaviour split off the article and converted the rest on its own
-    assert arabizi_to_arabic(word) != "ال" + arabizi_to_arabic(word[2:])
+@pytest.mark.parametrize("word", ["elephant", "alien", "election", "alert", "alarm"])
+def test_english_words_keep_their_spelling(word):
+    """Issue #21: an ordinary English word is not converted.
+
+    Converting it letter by letter starts with alef + lam, which reads as the Arabic
+    article, so "elephant" used to come out as "البهنت" and "alien" as "الين".
+    """
+    assert arabizi_to_arabic(word) == word
+    assert arabizi_to_arabic(word.capitalize()) == word.capitalize()
+
+
+def test_el_al_spelling_heuristic_still_skips_the_article():
+    # "ua" follows the allowed "ou" and overlaps with it
+    assert arabizi_to_arabic("eloua") == "الوة"
 
 
 @pytest.mark.parametrize("word,expected", [("el3eb", "العب"), ("elkheir", "الخير")])
@@ -661,6 +1063,60 @@ def test_normalize_keeps_ellipsis():
     assert normalize("انتظر... تمام") == "انتظر... تمام"
     assert normalize("جداااا...") == "جدا..."
     assert squeeze_repeats("wait... ok", 1) == "wait... ok"
+
+
+def test_normalize_keeps_newlines():
+    assert normalize("سطر اول\nسطر تاني") == "سطر اول\nسطر تاني"
+    assert normalize("line one\n\nline two") == "line one\n\nline two"
+    assert normalize("a  b\tc") == "a b c"
+    assert normalize("  \tpadded \n") == "padded"
+    assert normalize("a\r\nb") == "a\r\nb"
+    assert normalize("a\rb") == "a b"
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("sa'al", "سأل"),
+    ("ra's", "رأس"),
+    ("mu'min", "مؤمن"),
+    ("ma'a", "مع"),
+    ("'arab", "عرب"),
+    ("'ana", "أنا"),
+    ("shay'", "شيء"),
+    ("'amal", "أمل"),
+    ("'", ""),
+    ("''", ""),
+])
+def test_arabizi_apostrophe_is_hamza(src, exp):
+    """An apostrophe is a hamza (ayn spellings are lexicon entries), issue #439."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("mas'ala", "مسألة"),
+    ("mas'uul", "مسؤول"),
+    ("bada'", "بدأ"),
+    ("qara'", "قرأ"),
+    ("lu'lu'", "لؤلؤ"),
+    ("mo'tam", "مؤتم"),
+    ("bi'r", "بئر"),
+    ("ri'a", "رئة"),
+    ("be'r", "بئر"),
+    ("as'ela", "اسئلة"),
+    ("mar'a", "مرأة"),
+    ("yas'al", "يسأل"),
+])
+def test_arabizi_apostrophe_medial_and_vowel_seats(src, exp):
+    """Medial apostrophe after a consonant takes a seat instead of bare ء, issue #464."""
+    assert arabizi_to_arabic(src) == exp
+
+
+def test_arabizi_medial_apostrophe_never_emits_bare_hamza():
+    """No apostrophe sitting between two letters yields a bare ء inside the word."""
+    for left in ("b", "s", "k", "r", "a", "e", "i", "o", "u"):
+        for right in ("b", "t", "l", "a", "e", "i", "o", "u"):
+            word = f"m{left}'{right}m"
+            out = arabizi_to_arabic(word)
+            assert "ء" not in out, f"{word!r} -> {out!r} contains bare medial ء"
 
 
 def test_arabizi_leaves_mentions_and_hashtags():
@@ -805,6 +1261,7 @@ def test_lexicon_source_has_no_duplicate_keys():
 
 @pytest.mark.parametrize("name", [
     "__init__", "fit", "scores", "predict_proba", "predict", "accuracy", "save", "load",
+    "confusion", "per_class_accuracy",
 ])
 def test_classifier_public_annotations_resolve(name):
     import inspect
@@ -909,6 +1366,50 @@ def test_classifier_load_rejects_priors_mismatch(tmp_path, priors):
         DialectClassifier.load(path)
 
 
+@pytest.mark.parametrize("bad_count", ["5", 1.5, True, -1])
+def test_classifier_load_rejects_non_count_values(tmp_path, bad_count):
+    counts = {"EGY": {"w:ازيك": 1, "w:عامل": bad_count}}
+    priors = {"EGY": -0.69}
+    path = tmp_path / "bad-count-value-model.json"
+    path.write_text(json.dumps({"alpha": 0.3, "counts": counts, "priors": priors}), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=re.escape(str(path))) as exc_info:
+        DialectClassifier.load(path)
+
+    message = str(exc_info.value)
+    assert "not a valid saved DialectClassifier model" in message
+    assert "counts" in message
+
+
+@pytest.mark.parametrize("bad_prior", ["oops", None, True, float("inf"), float("nan")])
+def test_classifier_load_rejects_non_numeric_priors(tmp_path, bad_prior):
+    counts = {"EGY": {"w:ازيك": 1}}
+    priors = {"EGY": bad_prior}
+    path = tmp_path / "bad-prior-value-model.json"
+    path.write_text(json.dumps({"alpha": 0.3, "counts": counts, "priors": priors}), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=re.escape(str(path))) as exc_info:
+        DialectClassifier.load(path)
+
+    message = str(exc_info.value)
+    assert "not a valid saved DialectClassifier model" in message
+    assert "priors" in message
+
+
+def test_classifier_load_round_trip_after_validation(tmp_path):
+    clf = DialectClassifier().fit(TRAIN)
+    path = tmp_path / "valid-model.json"
+    clf.save(path)
+
+    loaded = DialectClassifier.load(path)
+
+    assert loaded.labels == clf.labels
+    assert loaded.counts == clf.counts
+    assert loaded.priors == clf.priors
+    text = "ازيك يا صاحبي"
+    assert loaded.predict(text) == clf.predict(text)
+
+
 @pytest.mark.parametrize("bad_keep", [1.5, True, "2"])
 def test_squeeze_repeats_rejects_non_int_keep(bad_keep):
     with pytest.raises(TypeError, match="keep must be an int"):
@@ -960,6 +1461,36 @@ def test_dialect_features_strip_surrounding_punctuation():
     ],
 )
 def test_normalize_strips_invisible_marks(raw, expected):
+    assert normalize(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "mark",
+    [
+        "؜",
+        "⁠",
+        "‪", "‫", "‬", "‭", "‮",
+        "⁦", "⁧", "⁨", "⁩",
+    ],
+    ids=lambda mark: "U+%04X" % ord(mark),
+)
+def test_normalize_strips_bidi_controls_and_word_joiner_issue_443(mark):
+    assert normalize(mark + "مرحبا") == "مرحبا"
+    assert normalize("كلمة" + mark + "كلمة") == "كلمةكلمة"
+    assert normalize(mark + "abc" + mark) == "abc"
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("؜مرحبا", "مرحبا"),
+        ("⁦abc⁩", "abc"),
+        ("‫مرحبا‬", "مرحبا"),
+        ("⁠بنت", "بنت"),
+        ("‫كلمة‍كلمة‬", "كلمة‍كلمة"),
+    ],
+)
+def test_normalize_issue_443_examples_and_zwj_next_to_controls(raw, expected):
     assert normalize(raw) == expected
 
 
@@ -1019,6 +1550,19 @@ def test_arabizi_lexicon_batch_3(word, expected):
 
 
 @pytest.mark.parametrize("src,expected", [
+    # Issue #444: x is the chat spelling of خ, one letter in and one letter out. The two words
+    # below also need a LEXICON entry, because the letter rules cannot spell their long vowels.
+    ("xalas", "خلاص"),
+    ("xayr", "خير"),
+    ("xams", "خمس"),
+    ("mux", "مخ"),
+    ("x", "خ"),
+])
+def test_arabizi_x_transliteration(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,expected", [
     ("kol sana w enta tayeb", "كل سنة و انت طيب"),
     ("ramadan kareem", "رمضان كريم"),
     ("7amdellah 3ala el salama", "حمدلله على السلامة"),
@@ -1031,6 +1575,8 @@ def test_arabizi_lexicon_batch_3(word, expected):
     ("3eed sa3eed", "عيد سعيد"),
     ("mabrouk", "مبروك"),
 ])
+
+
 def test_arabizi_holiday_and_wish_phrases(src, expected):
     assert arabizi_to_arabic(src) == expected
 
@@ -1042,7 +1588,7 @@ def test_arabizi_holiday_and_wish_phrases(src, expected):
     ("@kol sana", "@kol سنة"),
     ("#ramadan_kareem", "#ramadan_kareem"),
     ("mail kol@x.com sana", "ميل kol@x.com سنة"),
-    ("xramadan kareem", "كسرمدن كريم"),
+    ("xramadan kareem", "خرمدن كريم"),
     ("ramadan kareemo", "رمضان كريمو"),
     # Punctuation after a phrase is a word boundary, so the phrase still converts.
     ("ramadan kareem!", "رمضان كريم!"),
@@ -1073,3 +1619,314 @@ def test_classifier_load_missing(tmp_path):
 ])
 def test_arabizi_doubled_vowel_words_keep_the_long_vowel(src, expected):
     assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,expected", [
+    ("sekka", "سكة"),
+    ("bakka", "بكة"),
+    ("dalla", "دلة"),
+    ("shadda", "شدة"),
+    ("7agg", "حج"),
+    ("mohammed", "محمد"),
+])
+def test_arabizi_doubled_consonant_writes_one_arabic_letter(src, expected):
+    """A doubled Latin consonant collapses to one Arabic letter, issue #465."""
+    assert arabizi_to_arabic(src) == expected
+
+
+def test_arabizi_aiwa_and_aywa_both_mean_aywa_yes():
+    assert arabizi_to_arabic("aiwa") == "ايوه"
+    assert arabizi_to_arabic("aywa") == "ايوه"
+
+
+@pytest.mark.parametrize("src,expected", [
+    ("subhanallah", "سبحان الله"),
+    ("sub7anallah", "سبحان الله"),
+    ("sub7an allah", "سبحان الله"),
+    ("subhan allah", "سبحان الله"),
+    ("ana 3ayez a2ol sub7anallah", "انا عايز اقول سبحان الله"),
+    ("sub7an allah 3ala kol 7aga", "سبحان الله على كل حاجة"),
+])
+def test_arabizi_subhanallah_spellings(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,expected", [
+    ("el bent", "البنت"),
+    ("el madrasa", "المدرسة"),
+    ("el 7aga", "الحاجة"),
+    ("el walad", "الولد"),
+    ("el beit", "البيت"),
+    ("el 2alb", "القلب"),
+    ("el", "ال"),
+    ("el 3", "ال 3"),
+])
+def test_arabizi_definite_article_joins_the_next_word(src, expected):
+    assert arabizi_to_arabic(src) == expected
+
+
+@pytest.mark.parametrize("src,expected", [
+    ("el-bent", "البنت"),
+    ("al-7aga", "الحاجة"),
+    ("el-2alb", "القلب"),
+    ("ana raye7 el-madrasa", "انا رايح المدرسة"),
+    ("el-bent w el-walad", "البنت و الولد"),
+    ("el -", "ال -"),
+])
+def test_arabizi_hyphenated_article_joins_the_next_word(src, expected):
+    """A hyphen between the article and the word joins like a space (issue #416)."""
+    assert arabizi_to_arabic(src) == expected
+
+
+def test_predict_dialect_levantine_and_gulf_cue_words():
+    # Issue #80. Sources: Wiktionary, هلأ (North and South Levantine Arabic, "now") and
+    # "there is" (Iraqi Arabic أكو); ايش is the Hijazi/Gulf "what", not the Egyptian ايه.
+    assert predict_dialect("هلأ") == "LEV"
+    assert predict_dialect("اكو") == "GLF"
+    assert predict_dialect("ايش") in ("LEV", "GLF")
+    assert predict_dialect("ايش") != "EGY"
+
+
+@pytest.mark.parametrize("value", ["ازيك", "", b"abc"])
+def test_fit_rejects_a_string_value_in_the_dict_form(value):
+    with pytest.raises(TypeError, match="list of sentences"):
+        DialectClassifier().fit({"EGY": value})
+
+
+def test_fit_string_value_preserves_previous_model():
+    classifier = DialectClassifier().fit({"GLF": ["شلونك يا طويل العمر"]})
+    before = classifier.scores("شلونك")
+    with pytest.raises(TypeError):
+        classifier.fit({"EGY": "ازيك"})
+    assert classifier.labels == ["GLF"]
+    assert classifier.scores("شلونك") == before
+
+
+def test_fit_list_value_still_works():
+    classifier = DialectClassifier().fit({"EGY": ["ازيك"], "MSA": ["كيف"]})
+    assert classifier.labels == ["EGY", "MSA"]
+    assert classifier.predict("ازيك") == "EGY"
+
+
+@pytest.mark.parametrize("arabizi,expected", [
+    ("aswan", "أسوان"),
+    ("asyut", "أسيوط"),
+    ("tanta", "طنطا"),
+    ("mansoura", "المنصورة"),
+    ("alexandria", "الإسكندرية"),
+    ("shaware3", "شوارع"),
+])
+def test_arabizi_lexicon_batch_9(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+
+@pytest.mark.parametrize("arabizi,expected", [
+    ("matba5", "مطبخ"),
+    ("talaga", "تلاجة"),
+    ("ghassala", "غسالة"),
+    ("mahatta", "محطة"),
+    ("tazkara", "تذكرة"),
+    ("fostan", "فستان"),
+])
+def test_arabizi_lexicon_batch_33(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+
+@pytest.mark.parametrize("arabizi,expected", [
+    ("bab", "باب"),
+    ("dolab", "دولاب"),
+    ("tefl", "طفل"),
+    ("wezara", "وزارة"),
+    ("mohandis", "مهندس"),
+    ("kwayyes", "كويس"),
+])
+def test_arabizi_lexicon_batch_35(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+
+@pytest.mark.parametrize("arabizi,expected", [
+    ("mesafer", "مسافر"),
+    ("3asfour", "عصفور"),
+    ("shaghal", "شغال"),
+    ("bahr", "بحر"),
+    ("rageel", "راجل"),
+    ("shater", "شاطر"),
+])
+def test_arabizi_lexicon_batch_28(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+
+@pytest.mark.parametrize("arabizi,expected", [
+    ("da2i2a", "دقيقة"),
+    ("7adsa", "حادثة"),
+    ("7ezam", "حزام"),
+    ("talamza", "تلامذة"),
+    ("masna3", "مصنع"),
+    ("do2", "ذوق"),
+])
+def test_arabizi_lexicon_batch_37(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("sayyara", "سيارة"),
+    ("shebak", "شباك"),
+    ("korsy", "كرسي"),
+    ("trabeza", "ترابيزة"),
+    ("shanta", "شنطة"),
+    ("2alam", "قلم"),
+])
+def test_arabizi_lexicon_batch_31(src, exp):
+    """Six everyday words whose doubled letters, qaf, or long vowels need lexicon entries (issue #356)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("bortogal", "برتقال"),
+    ("matbakh", "مطبخ"),
+    ("ma3rad", "معرض"),
+    ("saydaliya", "صيدلية"),
+    ("taree2", "طريق"),
+    ("share3", "شارع"),
+])
+def test_arabizi_lexicon_batch_34(src, exp):
+    """Six everyday place and object words whose 2, 3, or doubled letters need lexicon entries (issue #409)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src, exp", [
+    ("2al", "قال"),
+    ("2asr", "قصر"),
+    ("2albak", "قلبك"),
+    ("2adim", "قديم"),
+    ("2anon", "قانون"),
+    ("2erd", "قرض"),
+])
+def test_arabizi_qaf_words_in_lexicon_issue_413(src, exp):
+    """Six words whose word-initial 2 stands for qaf are covered by lexicon entries (issue #413)."""
+    assert arabizi_to_arabic(src) == exp
+
+@pytest.mark.parametrize("src, exp", [
+    ("2akl", "أكل"),
+    ("2ams", "أمس"),
+    ("2awal", "أول"),
+    ("2asl", "أصل"),
+    ("2amal", "أمل"),
+    ("2amir", "أمير"),
+])
+def test_arabizi_word_initial_2_is_hamza_on_alef_issue_442(src, exp):
+    """A word-initial 2 is hamza on alef, not a bare hamza that cannot start a word (issue #442)."""
+    assert arabizi_to_arabic(src) == exp
+
+@pytest.mark.parametrize("src, exp", [
+    ("2alb", "قلب"),       # qaf words stay in the lexicon (issue #413)
+    ("wa2t", "وقت"),
+    ("2akl 2ams", "أكل أمس"),
+    ("el2akl", "الأكل"),   # the article is split off first, so the stem still starts a word
+])
+def test_arabizi_word_initial_2_change_leaves_other_cases_alone_issue_442(src, exp):
+    assert arabizi_to_arabic(src) == exp
+
+@pytest.mark.parametrize("src, exp", [
+    ("demagh", "دماغ"),
+    ("senan", "سنان"),
+    ("ra2aba", "رقبة"),
+    ("batn", "بطن"),
+    ("tabeeb", "طبيب"),
+    ("7omma", "حمى"),
+])
+def test_arabizi_lexicon_batch_41(src, exp):
+    """Six body and health words that the letter rules spell wrongly need lexicon entries (issue #435)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("arabizi,expected", [
+    ("feteer", "فطير"),
+    ("ta3meya", "طعمية"),
+    ("fetar", "فطار"),
+    ("3asha", "عشا"),
+    ("ghada", "غدا"),
+    ("5obz", "خبز"),
+])
+def test_arabizi_lexicon_batch_38(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+def test_unseen_features_use_class_priors():
+    clf = DialectClassifier().fit({
+        "EGY": ["ازيك يا باشا"],
+        "GLF": ["شلونك يا طويل العمر"],
+    })
+    assert clf.scores("xyz") == pytest.approx(clf.priors)
+    probabilities = clf.predict_proba("xyz")
+    assert probabilities["EGY"] == pytest.approx(0.5)
+    assert probabilities["GLF"] == pytest.approx(0.5)
+
+
+def test_lexicon_entries_are_well_formed():
+    """Every LEXICON entry must have a lowercase ASCII key and an Arabic-only trimmed value."""
+    from shamy_arabic.arabizi import LEXICON
+
+    for key, value in LEXICON.items():
+        assert key == key.strip() and re.fullmatch(r"[a-z0-9' ]+", key), (
+            f"LEXICON key {key!r} must be lowercase ASCII ([a-z0-9' ]+)"
+        )
+        assert value == value.strip(), (
+            f"LEXICON value for {key!r} has leading or trailing whitespace: {value!r}"
+        )
+        assert re.search(r"[\u0600-\u06FF]", value), (
+            f"LEXICON value for {key!r} must contain Arabic letters: {value!r}"
+        )
+        assert not re.search(r"[A-Za-z]", value), (
+            f"LEXICON value for {key!r} must not contain Latin letters: {value!r}"
+        )
+
+
+@pytest.mark.parametrize("arabizi, expected", [
+    ("jama3a", "جامعة"),
+    ("talib", "طالب"),
+    ("emte7an", "امتحان"),
+    ("shughl", "شغل"),
+    ("muwazzaf", "موظف"),
+    ("rayes", "رئيس"),
+])
+def test_arabizi_lexicon_batch_40(arabizi, expected):
+    assert arabizi_to_arabic(arabizi) == expected
+
+@pytest.mark.parametrize("src, exp", [
+    ("doktor", "دكتور"),
+    ("telefon", "تليفون"),
+    ("mobile", "موبايل"),
+    ("modeer", "مدير"),
+    ("7esab", "حساب"),
+    ("embare7", "امبارح"),
+])
+def test_arabizi_lexicon_batch_43(src, exp):
+    """Six everyday words the letter rules spell wrongly need lexicon entries (issue #454)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+@pytest.mark.parametrize("src,exp", [
+    ("geneh", "جنيه"),
+    ("5asm", "خصم"),
+    ("mizan", "ميزان"),
+    ("bae3", "بائع"),
+    ("tagara", "تجارة"),
+    ("fatora", "فاتورة"),
+])
+def test_arabizi_lexicon_batch_42(src, exp):
+    """Money and shopping words need lexicon entries (issue #462)."""
+    assert arabizi_to_arabic(src) == exp
+
+
+# Issue #298, lexicon batch 12: six everyday Egyptian words whose doubled letters
+# and missing vowels the letter rules cannot recover.
+@pytest.mark.parametrize("src,exp", [
+    ("tarabeza", "ترابيزة"),
+    ("shebbak", "شباك"),
+    ("salla", "سلة"),
+    ("7ammam", "حمام"),
+    ("mohandes", "مهندس"),
+    ("mostashfa", "مستشفى"),
+])
+def test_arabizi_lexicon_batch_12(src, exp):
+    assert arabizi_to_arabic(src) == exp

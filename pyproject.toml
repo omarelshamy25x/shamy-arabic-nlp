@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "shamy-arabic-nlp"
-version = "0.1.4"
+version = "0.3.1"
 description = "Arabic normalizer, Arabizi to Arabic converter and dialect classifier baseline. Pure Python. By Omar Elshamy."
 readme = "README.md"
 license = "MIT"
@@ -13,16 +13,37 @@ authors = [{ name = "Omar Elshamy" }]
 requires-python = ">=3.8"
 keywords = ["arabic", "nlp", "arabizi", "dialect", "egyptian", "normalization"]
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
     "Natural Language :: Arabic",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://github.com/omarelshamy25x/shamy-arabic-nlp"
+Documentation = "https://omarelshamy25x.github.io/shamy-arabic-nlp/"
+Hub = "https://omarelshamy25x.github.io/shamy/"
 Source = "https://github.com/omarelshamy25x/shamy-arabic-nlp"
+Changelog = "https://github.com/omarelshamy25x/shamy-arabic-nlp/blob/main/CHANGELOG.md"
+Issues = "https://github.com/omarelshamy25x/shamy-arabic-nlp/issues"
 PyPI = "https://pypi.org/project/shamy-arabic-nlp/"
+
+
+[project.optional-dependencies]
+# The tokenizer's core needs nothing. These three are for split_clitics(), number_value()
+# and search_key(), which call the rest of the family instead of reimplementing it.
+tokenize = ["shamy-taqsim>=0.1", "shamy-arqam>=0.2", "shamy-huruf>=0.1"]
 
 [dependency-groups]
 dev = ["pytest>=7", "mypy>=1.14"]

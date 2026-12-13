@@ -58,6 +58,12 @@ class DialectClassifier:
     def fit(self, data: Union[Dict[str, Iterable[str]], Iterable[Tuple[str, str]]]) -> "DialectClassifier":
         """data: dict label -> list of sentences, or iterable of (text, label)."""
         if isinstance(data, dict):
+            for label, texts in data.items():
+                if isinstance(texts, (str, bytes)):
+                    raise TypeError(
+                        f"fit(): the value for label {label!r} is a {type(texts).__name__}; "
+                        "pass a list of sentences"
+                    )
             pairs = [(t, l) for l, ts in data.items() for t in ts]
             empty_labels = sorted(set(data) - {label for _, label in pairs})
             if empty_labels:
@@ -118,6 +124,34 @@ class DialectClassifier:
             return 0.0
         return sum(self.predict(t) == l for t, l in pairs) / len(pairs)
 
+    def confusion(
+        self, data: Union[Dict[str, Iterable[str]], Iterable[Tuple[str, str]]]
+    ) -> Dict[str, Dict[str, int]]:
+        """Count predictions per true label: ``{true_label: {predicted_label: count}}``.
+
+        ``data`` has the same shape as for ``fit()`` and ``accuracy()``. Every label that
+        has at least one sentence in ``data`` is a key, even if the model never saw it; inner dicts only
+        hold predicted labels that occurred at least once. Empty data returns ``{}``."""
+        pairs = [(t, l) for l, ts in data.items() for t in ts] if isinstance(data, dict) else list(data)
+        out: Dict[str, Dict[str, int]] = {}
+        for text, label in pairs:
+            row = out.setdefault(label, {})
+            predicted = self.predict(text)
+            row[predicted] = row.get(predicted, 0) + 1
+        return out
+
+    def per_class_accuracy(
+        self, data: Union[Dict[str, Iterable[str]], Iterable[Tuple[str, str]]]
+    ) -> Dict[str, float]:
+        """Return the fraction of correct predictions for each true label in ``data``.
+
+        ``data`` has the same shape as for ``fit()`` and ``accuracy()``. A label the model
+        was never trained on scores ``0.0``. Empty data returns ``{}``."""
+        return {
+            label: row.get(label, 0) / sum(row.values())
+            for label, row in self.confusion(data).items()
+        }
+
     def save(self, path: Union[str, PathLike]) -> None:
         """Write ``alpha``, feature counts and priors to a UTF-8 JSON file."""
         with open(path, "w", encoding="utf-8") as f:
@@ -140,8 +174,23 @@ class DialectClassifier:
         counts = d["counts"]
         if not isinstance(counts, dict) or not all(isinstance(v, dict) for v in counts.values()):
             raise ValueError(f"{path} is not a valid saved DialectClassifier model")
-        if not isinstance(d["priors"], dict) or set(d["priors"]) != set(counts):
+        for label, features in counts.items():
+            for feature, count in features.items():
+                if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+                    raise ValueError(
+                        f"{path} is not a valid saved DialectClassifier model: "
+                        f"counts[{label!r}][{feature!r}] must be a non-negative integer, "
+                        f"got {count!r}"
+                    )
+        priors = d["priors"]
+        if not isinstance(priors, dict) or set(priors) != set(counts):
             raise ValueError(f"{path} is not a valid saved DialectClassifier model")
+        for label, prior in priors.items():
+            if isinstance(prior, bool) or not isinstance(prior, (int, float)) or not math.isfinite(prior):
+                raise ValueError(
+                    f"{path} is not a valid saved DialectClassifier model: "
+                    f"priors[{label!r}] must be a finite number, got {prior!r}"
+                )
         c = cls(d["alpha"])
         c.counts, c.priors = d["counts"], d["priors"]
         c.labels = sorted(c.counts)
