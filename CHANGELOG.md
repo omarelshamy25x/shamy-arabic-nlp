@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated forms), matching `marhaba`.
 - `arabizi_to_arabic()` spells six everyday Egyptian words instead of transliterating them
   letter by letter: `matba5` is `مطبخ`, `talaga` is `تلاجة`, `ghassala` is `غسالة`,
   `mahatta` is `محطة`, `tazkara` is `تذكرة` and `fostan` is `فستان` (issue #404).
