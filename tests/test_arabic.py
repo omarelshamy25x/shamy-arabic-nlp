@@ -592,6 +592,19 @@ def test_arabizi_religious_phrase_spellings(src, exp):
     assert arabizi_to_arabic(src) == exp
 
 
+@pytest.mark.parametrize("src,exp", [
+    ("1,250", "1,250"),
+    ("5,000,000", "5,000,000"),
+    ("3,5", "3,5"),
+    ("السعر 1,250 جنيه", "السعر 1,250 جنيه"),
+    ("hello, world", "هلو، ورلد"),
+    ("hello, 250", "هلو، 250"),
+])
+def test_arabizi_comma_inside_number(src, exp):
+    """Issue #479: a comma between digits is a separator inside a number, not ،."""
+    assert arabizi_to_arabic(src) == exp
+
+
 def test_arabizi_bismillah():
     """Issue #239: "bismillah" must give بسم الله, not the letter-rule output بيسميلله."""
     assert arabizi_to_arabic("bismillah") == "بسم الله"

@@ -404,7 +404,7 @@ _EMAIL = (
 )
 _CONVERSION_TOKEN = re.compile(
     r"(?P<url>" + _URL + r")|(?P<email>" + _EMAIL + r")|"
-    + _HANDLE + r"|[A-Za-z0-9']+|[?,]"
+    + _HANDLE + r"|[0-9]+(?:,[0-9]+)+(?![A-Za-z0-9'])|[A-Za-z0-9']+|[?,]"
 )
 _PREFIX_AL = re.compile(r"^(el|al)(?=[a-z0-9']{2,})", re.I)
 # Spellings that Arabizi does not use but ordinary English does: "ph", "ck", and vowel pairs
@@ -583,7 +583,7 @@ def arabizi_to_arabic(text: str) -> str:
             if "?" not in bare and "#" not in bare:
                 return bare + tok[len(bare):].replace("?", "؟").replace(",", "،")
             return tok
-        if m.lastgroup == "email" or tok[0] in "@#" or tok.isdigit():
+        if m.lastgroup == "email" or tok[0] in "@#" or tok.replace(",", "").isdigit():
             return tok
         if tok == "?":
             return "؟"
