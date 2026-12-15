@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- `number_value()` returns `None` for a number token that is not a single value, such as a
+  time (`3:30`), a version (`1.5.2`) or a date, instead of raising `ValueError`. This matches
+  its documented "or `None`" contract (issue #480).
 - `predict_dialect()` reads the MSA function words هؤلاء, ولكن and إنه as MSA instead of a
   dialect (issue #69). The seed corpus had no MSA sentence that used them. Measured against
   the previous tree, eleven inputs move and all of them toward MSA: also أنه, أنها, إنها, طالب,

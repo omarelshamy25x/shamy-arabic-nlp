@@ -150,6 +150,25 @@ def test_number_value_composes_with_arqam():
     assert number_value(tokenize("كتاب")[0]) is None
 
 
+def test_number_value_is_none_for_a_time_or_version(monkeypatch):
+    # A stand-in for shamy-arqam's strict reader, which raises on anything that is not one
+    # number. It keeps this test independent of whether shamy-arqam is installed.
+    import types
+
+    def parse_number(text):
+        if not text.replace(",", "").isdigit():
+            raise ValueError(f"not a number: {text!r}")
+        return int(text.replace(",", ""))
+
+    monkeypatch.setitem(sys.modules, "shamy_arqam", types.SimpleNamespace(parse_number=parse_number))
+    assert number_value(tokenize("1,250")[0]) == 1250
+    assert number_value(tokenize("٣")[0]) == 3
+    assert number_value(tokenize("3:30")[0]) is None
+    assert number_value(tokenize("12:30:45")[0]) is None
+    assert number_value(tokenize("1.5.2")[0]) is None
+    assert number_value(tokenize("كتاب")[0]) is None
+
+
 def test_search_key_composes_with_huruf():
     pytest.importorskip("shamy_huruf")
     assert search_key(tokenize("أحمد")[0]) == "احمد"

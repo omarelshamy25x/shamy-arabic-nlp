@@ -168,12 +168,17 @@ def split_clitics(token: Token) -> dict:
 def number_value(token: Token):
     """The number a number token means, as an int or a float, read by shamy-arqam.
 
-    ``None`` for a token that is not a number. Needs ``shamy-arqam``.
+    ``None`` for a token that is not a number, including a number-shaped token that is
+    not a single value, such as a time (``3:30``), a version (``1.5.2``) or a date. Needs
+    ``shamy-arqam``.
     """
     if token.kind != "number":
         return None
     arqam = _require("shamy_arqam", "tokenize", "number_value()")
-    return arqam.parse_number(token.text)
+    try:
+        return arqam.parse_number(token.text)
+    except ValueError:
+        return None
 
 
 def search_key(token: Token) -> str:
