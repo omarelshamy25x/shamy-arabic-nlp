@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Packaging
+
+- The suite now has a coverage gate (98%, and the package is at 100% of lines), in a CI job that
+  installs `shamy-taqsim`, `shamy-arqam` and `shamy-huruf` first. Until now the tests for
+  `split_clitics()`, `number_value()` and `search_key()` skipped in CI, so the family bridge had
+  never run there.
+
+### Tests
+
+- The apostrophe letter rules are covered directly again. Since #45 put those words in `LEXICON`,
+  the rules had no test of their own: the new cases drive them through an Arabizi stretch and
+  pin the seat each vowel picks. Also covered: the article not being split off an English-looking
+  word, the long o/u inside a word, a comma between digits inside Arabizi, `Token.is_word` and
+  its repr, and a blank line ending a run of sentence enders.
+
 ## [0.5.1] - 2026-12-31
 
 ### Fixed

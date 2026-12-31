@@ -1167,6 +1167,45 @@ def test_arabizi_apostrophe_medial_and_vowel_seats(src, exp):
     assert arabizi_to_arabic(src) == exp
 
 
+@pytest.mark.parametrize("src,exp", [
+    # The apostrophe letter rules, reached through a stretch that is Arabizi. A single
+    # apostrophe word outside one is left as typed (issue #45), and the words the suite
+    # used to reach these rules with are LEXICON entries now, so this test drives the
+    # rules directly: the vowel before the apostrophe picks the seat (issue #464).
+    ("3ando su'al", "عندو سؤل"),      # after u: waw with hamza
+    ("3ando su'u", "عندو سؤو"),       # the waw the u wrote is replaced, not doubled
+    ("3ando mi'at", "عندو مئت"),      # after i: yeh with hamza
+    ("3ando mi'i", "عندو مئي"),       # the yeh the i wrote is replaced, not doubled
+    ("3ando ka's", "عندو كأس"),       # after a: alef with hamza
+    ("3ando m'u", "عندو مؤو"),        # after a consonant, the next vowel picks the seat
+    ("3ando m'i", "عندو مئي"),
+    ("3ando m'b", "عندو مأب"),        # two consonants: hamza on alef, never a bare ء inside a word
+    ("3ando khit'", "عندو خيتء"),     # word-final after a consonant stands alone
+    ("3ando m''b", "عندو مأب"),       # consecutive apostrophes are one hamza
+    ("3ando 'ab", "عندو أب"),         # a leading apostrophe before a vowel takes alef
+    ("3ando 'b", "عندو ب"),           # a leading one before a consonant is dropped
+])
+def test_arabizi_apostrophe_seats(src, exp):
+    assert arabizi_to_arabic(src) == exp
+
+
+def test_arabizi_does_not_split_the_article_off_an_english_word():
+    """An el/al word that looks English keeps its letters instead of becoming ال + stem."""
+    assert arabizi_to_arabic("elphone") == "البهونه"
+    assert arabizi_to_arabic("elcke") == "الككه"
+
+
+def test_arabizi_keeps_a_long_o_or_u_inside_a_word():
+    assert arabizi_to_arabic("3ando nom") == "عندو نوم"
+    assert arabizi_to_arabic("3ando sokkar") == "عندو سكر"
+
+
+def test_arabizi_keeps_a_comma_between_digits_inside_arabizi():
+    """The comma rule reads the digits on both sides, not just the punctuation."""
+    assert arabizi_to_arabic("3ando 1,250") == "عندو 1,250"
+    assert arabizi_to_arabic("3ando 2,500 pounds") == "عندو 2,500 بوندس"
+
+
 def test_arabizi_medial_apostrophe_never_emits_bare_hamza():
     """No apostrophe sitting between two letters yields a bare ء inside the word."""
     for left in ("b", "s", "k", "r", "a", "e", "i", "o", "u"):

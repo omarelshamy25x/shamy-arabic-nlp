@@ -189,6 +189,22 @@ def test_type_errors(func):
         func(None)
 
 
+def test_a_token_says_whether_it_is_a_word():
+    tokens = tokenize("hello world!")
+    assert tokens[0].is_word is True
+    assert tokens[2].is_word is False
+
+
+def test_a_token_repr_is_readable():
+    assert repr(tokenize("hello world!")[0]) == "Token('hello', 0, 5, 'word')"
+
+
+def test_a_blank_line_ends_a_run_of_sentence_enders():
+    """Two newlines separate paragraphs, so a run of enders cannot cross them."""
+    sentences = split_sentences("One. Two!\n\nThree?")
+    assert [s.text for s in sentences] == ["One.", "Two!", "Three?"]
+
+
 def test_token_is_frozen():
     token = tokenize("كتاب")[0]
     assert token == Token("كتاب", 0, 4, "word")

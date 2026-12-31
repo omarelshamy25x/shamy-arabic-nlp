@@ -48,7 +48,7 @@ PyPI = "https://pypi.org/project/shamy-arabic-nlp/"
 tokenize = ["shamy-taqsim>=0.1", "shamy-arqam>=0.2", "shamy-huruf>=0.1"]
 
 [dependency-groups]
-dev = ["pytest>=7", "mypy>=1.14"]
+dev = ["pytest>=7", "pytest-cov>=5", "mypy>=1.14"]
 
 [tool.uv.build-backend]
 # The package lives at the repository root rather than under src/.
@@ -57,6 +57,13 @@ module-name = "shamy_arabic"
 # What a reader who downloads the sdist should get: the tests, the benchmark that backs the
 # README's comparison, the changelog and the citation.
 source-include = ["tests/**", "benchmarks/**", "CHANGELOG.md", "CONTRIBUTING.md", "CITATION.cff"]
+
+[tool.coverage.run]
+# Only the package counts; the tests are the instrument, not the subject.
+source = ["shamy_arabic"]
+
+[tool.coverage.report]
+fail_under = 98
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
