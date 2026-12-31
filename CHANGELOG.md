@@ -5,9 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-31
+
 ### Fixed
 
-- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated forms), matching `marhaba` (#233, fix and tests from NginxL in #264).
+- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated
+  forms), matching `marhaba` (#233, fix and tests from NginxL in #264).
 
 ## [0.5.0] - 2026-12-30
 

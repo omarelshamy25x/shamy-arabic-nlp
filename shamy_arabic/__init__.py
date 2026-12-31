@@ -24,5 +24,5 @@ __all__ = ["normalize", "strip_diacritics", "to_ascii_digits", "squeeze_repeats"
            "predict_dialect", "DIALECTS",
            "Token", "Sentence", "tokenize", "split_sentences", "split_clitics", "number_value",
            "search_key", "SENTENCE_ENDERS", "TOKEN_KINDS"]
-__version__ = "0.5.0"
+__version__ = "0.5.1"
 __author__ = "Omar Elshamy"
