@@ -36,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the previous tree, eleven inputs move and all of them toward MSA: also أنه, أنها, إنها, طالب,
   قال, كان, هم and يكون. No MSA input moves to a dialect. Sentences contributed by assemsabry
   in #478.
+- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated forms), matching `marhaba`.
 
 ### Packaging
 
