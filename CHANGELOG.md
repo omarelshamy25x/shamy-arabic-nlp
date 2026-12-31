@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated forms), matching `marhaba` (#233, fix and tests from NginxL in #264).
+
+## [0.5.0] - 2026-12-30
+
 ### Changed
 
 - **Behaviour change:** `arabizi_to_arabic()` converts a Latin-script stretch only when it looks
@@ -21,7 +27,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   listed together in `shamy_arabic/arabizi.py`). A lone apostrophe is kept instead of deleted.
 
 ### Fixed
-
 - `is_arabizi()` counts words spelled with a digit and an apostrophe, as Gulf chat writes غ ظ ض خ
   (`3'areeb`, `6'ahr`, `9'aif`, `7'air`). `arabizi_to_arabic()` already converted them, but
   `is_arabizi()` only looked for a digit directly next to a letter, so `3'areeb` and `il 3'ada`
@@ -36,7 +41,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the previous tree, eleven inputs move and all of them toward MSA: also أنه, أنها, إنها, طالب,
   قال, كان, هم and يكون. No MSA input moves to a dialect. Sentences contributed by assemsabry
   in #478.
-- `arabizi_to_arabic()` keeps the final alef in `mar7aba` (including capitalized and punctuated forms), matching `marhaba`.
 
 ### Packaging
 
