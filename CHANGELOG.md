@@ -14,6 +14,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Tests
 
+- Every script in `examples/` is run by the suite now, so an example cannot rot while the README
+  points at it. They run in a temporary directory, so a script that writes a file leaves the
+  tree alone.
 - The apostrophe letter rules are covered directly again. Since #45 put those words in `LEXICON`,
   the rules had no test of their own: the new cases drive them through an Arabizi stretch and
   pin the seat each vowel picks. Also covered: the article not being split off an English-looking
